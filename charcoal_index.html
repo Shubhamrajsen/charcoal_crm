@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koyla CRM — Patna Sales Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0d0d0d;--surface:#181818;--card:#232323;--border:#2e2e2e;--border2:#3a3a3a;
+--amber:#f59e0b;--amber2:#d97706;--amber-dim:#78450a;--amber-glow:rgba(245,158,11,0.12);
+--text:#e8e8e8;--muted:#888;--dim:#555;
+--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--purple:#a78bfa;--teal:#14b8a6;
+}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;min-height:100vh}
+h1,h2,h3,h4,.label{font-family:'Oswald',sans-serif}
+
+/* NAV */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:10px;padding:14px 0;margin-right:32px}
+.brand-icon{width:32px;height:32px;background:var(--amber);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.brand-text{font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;color:var(--amber);letter-spacing:1px}
+.nav-tabs{display:flex;gap:0}
+.nav-tab{padding:16px 20px;font-family:'Oswald',sans-serif;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;letter-spacing:0.5px;user-select:none}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--amber);border-bottom-color:var(--amber)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.badge-total{background:var(--amber-glow);border:1px solid var(--amber-dim);color:var(--amber);padding:4px 10px;border-radius:20px;font-size:11px;font-family:'Oswald',sans-serif}
+
+/* MAIN */
+.main{max-width:1400px;margin:0 auto;padding:24px 20px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.amber::before{background:var(--amber)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.blue::before{background:var(--blue)}
+.stat-card.red::before{background:var(--red)}
+.stat-card.purple::before{background:var(--purple)}
+.stat-card.teal::before{background:var(--teal)}
+.stat-label{font-family:'Oswald',sans-serif;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.stat-value{font-family:'Oswald',sans-serif;font-size:28px;font-weight:700;line-height:1}
+.stat-value.amber{color:var(--amber)}
+.stat-value.green{color:var(--green)}
+.stat-value.blue{color:var(--blue)}
+.stat-value.red{color:var(--red)}
+.stat-value.purple{color:var(--purple)}
+.stat-value.teal{color:var(--teal)}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* SECTION HEADERS */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-family:'Oswald',sans-serif;font-size:18px;font-weight:600;color:var(--text)}
+.section-line{flex:1;height:1px;background:var(--border);margin-left:16px}
+
+/* DASHBOARD GRID */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.dash-grid-3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px;margin-bottom:24px}
+
+/* CARDS */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+.panel-title{font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+
+/* AGENT CARDS */
+.agent-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px}
+.agent-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center}
+.agent-avatar{width:42px;height:42px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:16px;font-weight:700}
+.agent-name{font-family:'Oswald',sans-serif;font-size:13px;font-weight:600;margin-bottom:4px}
+.agent-stat{font-size:11px;color:var(--muted)}
+.agent-count{font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;color:var(--amber)}
+
+/* TABLES */
+.table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1e1e1e;color:var(--muted);font-family:'Oswald',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;padding:10px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid #1e1e1e;vertical-align:middle;color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.03)}
+.td-name{font-weight:500;color:var(--text);max-width:180px}
+.td-loc{color:var(--muted);font-size:11px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-mobile{color:var(--blue);font-size:11px}
+
+/* STATUS BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-family:'Oswald',sans-serif;font-weight:500;letter-spacing:0.3px;white-space:nowrap}
+.badge-green{background:rgba(34,197,94,0.15);color:var(--green);border:1px solid rgba(34,197,94,0.3)}
+.badge-amber{background:var(--amber-glow);color:var(--amber);border:1px solid var(--amber-dim)}
+.badge-blue{background:rgba(59,130,246,0.15);color:var(--blue);border:1px solid rgba(59,130,246,0.3)}
+.badge-red{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3)}
+.badge-purple{background:rgba(167,139,250,0.15);color:var(--purple);border:1px solid rgba(167,139,250,0.3)}
+.badge-gray{background:rgba(136,136,136,0.15);color:var(--muted);border:1px solid rgba(136,136,136,0.2)}
+.badge-teal{background:rgba(20,184,166,0.15);color:var(--teal);border:1px solid rgba(20,184,166,0.3)}
+
+/* CONTROLS */
+.controls{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+input[type=text],select{background:var(--card);border:1px solid var(--border2);color:var(--text);padding:8px 12px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none}
+input[type=text]:focus,select:focus{border-color:var(--amber)}
+input[type=text]{width:220px}
+select{cursor:pointer}
+.btn{padding:8px 16px;border-radius:6px;font-family:'Oswald',sans-serif;font-size:13px;font-weight:500;cursor:pointer;letter-spacing:0.5px;border:none;transition:all 0.15s}
+.btn-amber{background:var(--amber);color:#000}
+.btn-amber:hover{background:var(--amber2)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--muted)}
+.btn-outline:hover{border-color:var(--amber);color:var(--amber)}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-green{background:rgba(34,197,94,0.2);color:var(--green);border:1px solid rgba(34,197,94,0.3)}
+.btn-red{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3)}
+
+/* FOLLOW-UP ALERTS */
+.alert-list{display:flex;flex-direction:column;gap:8px}
+.alert-item{background:rgba(245,158,11,0.08);border:1px solid var(--amber-dim);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.alert-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0}
+.alert-name{font-family:'Oswald',sans-serif;font-size:14px;font-weight:600}
+.alert-info{font-size:11px;color:var(--muted);margin-top:2px}
+.alert-right{margin-left:auto;text-align:right}
+
+/* FEEDBACK ITEMS */
+.feedback-positive{border-left:3px solid var(--green)}
+.feedback-negative{border-left:3px solid var(--red)}
+.feedback-neutral{border-left:3px solid var(--muted)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:28px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-family:'Oswald',sans-serif;font-size:20px;font-weight:600;margin-bottom:20px;color:var(--amber)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-field{display:flex;flex-direction:column;gap:6px}
+.form-field.full{grid-column:1/-1}
+.form-label{font-family:'Oswald',sans-serif;font-size:11px;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase}
+.form-input{background:var(--card);border:1px solid var(--border2);color:var(--text);padding:9px 12px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;width:100%}
+.form-input:focus{border-color:var(--amber)}
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+
+/* PROGRESS BAR */
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;border-radius:2px;transition:width 0.4s}
+
+/* REVENUE CHART */
+.revenue-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.revenue-label{font-family:'Oswald',sans-serif;font-size:12px;width:80px;color:var(--muted)}
+.revenue-bar{flex:1;height:20px;background:var(--border);border-radius:4px;overflow:hidden;position:relative}
+.revenue-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:10px;font-family:'Oswald',sans-serif;font-weight:600;color:#000;transition:width 0.5s}
+.revenue-val{font-family:'Oswald',sans-serif;font-size:12px;color:var(--amber);min-width:60px;text-align:right}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;gap:6px;margin-top:14px;justify-content:center}
+.page-btn{padding:5px 10px;border-radius:4px;font-size:12px;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--muted)}
+.page-btn:hover,.page-btn.active{background:var(--amber);color:#000;border-color:var(--amber)}
+.page-info{font-size:11px;color:var(--muted);margin:0 8px}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px;color:var(--dim)}
+.empty-icon{font-size:32px;margin-bottom:12px}
+.empty-text{font-family:'Oswald',sans-serif;font-size:16px;color:var(--muted)}
+
+/* ORDER CALC */
+.calc-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)}
+.calc-total{display:flex;justify-content:space-between;padding:10px 0;font-family:'Oswald',sans-serif;font-size:16px;font-weight:700;color:var(--amber)}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--amber-dim);border-radius:8px;padding:12px 20px;font-family:'Oswald',sans-serif;font-size:14px;color:var(--amber);z-index:9999;transform:translateY(100px);transition:transform 0.3s;pointer-events:none}
+.toast.show{transform:translateY(0)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+@media(max-width:768px){
+.agent-grid{grid-template-columns:repeat(3,1fr)}
+.dash-grid,.dash-grid-3{grid-template-columns:1fr}
+.form-grid{grid-template-columns:1fr}
+.nav-tab{padding:14px 12px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="brand-icon">🔥</div>
+    <div class="brand-text">KOYLA CRM</div>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard</div>
+    <div class="nav-tab" onclick="switchTab('leads')">📋 Leads</div>
+    <div class="nav-tab" onclick="switchTab('samples')">🧪 Samples</div>
+    <div class="nav-tab" onclick="switchTab('feedback')">💬 Feedback</div>
+    <div class="nav-tab" onclick="switchTab('orders')">💰 Orders</div>
+  </div>
+  <div class="nav-right">
+    <div class="badge-total" id="total-badge">400 Leads</div>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- ===== DASHBOARD ===== -->
+<div id="tab-dashboard" class="tab-content active">
+  <div class="stats-grid" id="dash-stats"></div>
+
+  <div class="section-header">
+    <div class="section-title">Agent Performance</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="agent-grid" id="agent-cards"></div>
+
+  <div class="dash-grid">
+    <div class="panel">
+      <div class="panel-title">🚨 Follow-up Alerts — Urgent</div>
+      <div class="alert-list" id="followup-list"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">📦 Status Breakdown</div>
+      <div id="status-breakdown"></div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="panel">
+      <div class="panel-title">💸 Revenue Summary (Orders)</div>
+      <div id="revenue-summary"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">🌍 Area Coverage</div>
+      <div id="area-breakdown"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LEADS ===== -->
+<div id="tab-leads" class="tab-content">
+  <div class="controls">
+    <input type="text" id="leads-search" placeholder="Search naam, mobile, location..." oninput="renderLeads()">
+    <select id="leads-status" onchange="renderLeads()">
+      <option value="">All Status</option>
+      <option>New</option><option>Follow-up</option><option>Sample Given</option>
+      <option>Sample Required</option><option>Order Done</option><option>Not Interested</option>
+      <option>Invalid</option><option>No Response</option><option>Visit Scheduled</option>
+    </select>
+    <select id="leads-area" onchange="renderLeads()">
+      <option value="">All Areas</option>
+      <option>Kankarbagh</option><option>Gandhi Maidan</option><option>Boring Road</option>
+      <option>Rajendra Nagar</option><option>Bailey Road</option><option>Fraser Road</option>
+      <option>Saguna More</option><option>Patna City</option><option>Sampatchak</option>
+      <option>Pahari</option><option>Danapur</option><option>Hajipur</option>
+    </select>
+    <select id="leads-type" onchange="renderLeads()">
+      <option value="">All Types</option>
+      <option>Restaurant</option><option>Banquet Hall</option><option>Cafe</option><option>Dhaba</option>
+    </select>
+    <select id="leads-agent" onchange="renderLeads()">
+      <option value="">All Agents</option>
+      <option>Ravindra</option><option>Ritesh</option><option>Ravi</option><option>Aditya</option><option>Mukesh</option>
+    </select>
+    <button class="btn btn-amber" onclick="openLeadModal()">+ Add Lead</button>
+    <span class="badge-total" id="leads-count-badge">0</span>
+  </div>
+  <div class="table-wrap">
+    <table id="leads-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Business Name</th><th>Type</th><th>Mobile</th><th>Location</th>
+          <th>Per Day</th><th>Rate</th><th>Status</th><th>Agent</th><th>Follow-up</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="leads-tbody"></tbody>
+    </table>
+  </div>
+  <div class="pagination" id="leads-pagination"></div>
+</div>
+
+<!-- ===== SAMPLES ===== -->
+<div id="tab-samples" class="tab-content">
+  <div class="controls">
+    <input type="text" id="samples-search" placeholder="Search..." oninput="renderSamples()">
+    <select id="samples-status" onchange="renderSamples()">
+      <option value="">All</option>
+      <option>Delivered</option><option>Pending</option><option>Feedback Received</option><option>Sample Required</option>
+    </select>
+    <button class="btn btn-amber" onclick="openSampleModal()">+ Add Sample</button>
+    <span class="badge-total" id="samples-count-badge">0</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Date</th><th>Business Name</th><th>Address</th><th>Mobile</th>
+          <th>Qty</th><th>Rate</th><th>Payment</th><th>Per Month</th><th>Delivered By</th><th>Status</th><th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="samples-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== FEEDBACK ===== -->
+<div id="tab-feedback" class="tab-content">
+  <div class="controls">
+    <input type="text" id="feedback-search" placeholder="Search..." oninput="renderFeedback()">
+    <select id="feedback-type" onchange="renderFeedback()">
+      <option value="">All</option>
+      <option>Positive</option><option>Negative</option><option>Neutral</option><option>Re-sample</option>
+    </select>
+    <button class="btn btn-amber" onclick="openFeedbackModal()">+ Add Feedback</button>
+  </div>
+  <div id="feedback-grid" style="display:flex;flex-direction:column;gap:10px"></div>
+</div>
+
+<!-- ===== ORDERS ===== -->
+<div id="tab-orders" class="tab-content">
+  <div class="stats-grid" id="order-stats"></div>
+  <div class="controls">
+    <input type="text" id="orders-search" placeholder="Search..." oninput="renderOrders()">
+    <select id="orders-status" onchange="renderOrders()">
+      <option value="">All</option><option>Delivered</option><option>Pending</option><option>Partial</option>
+    </select>
+    <button class="btn btn-amber" onclick="openOrderModal()">+ New Order</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Date</th><th>Business</th><th>Address</th><th>Mobile</th>
+        <th>Qty (kg)</th><th>Rate</th><th>GST 5%</th><th>Total</th><th>Delivered By</th><th>Status</th></tr>
+      </thead>
+      <tbody id="orders-tbody"></tbody>
+    </table>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <div class="panel-title">🧮 Quick Order Calculator</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+      <div class="form-field">
+        <div class="form-label">Quantity (kg)</div>
+        <input type="number" class="form-input" id="calc-qty" oninput="calcOrder()" value="100" min="1">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Rate (₹/kg)</div>
+        <input type="number" class="form-input" id="calc-rate" oninput="calcOrder()" value="60" min="1">
+      </div>
+      <div class="form-field">
+        <div class="form-label">GST %</div>
+        <input type="number" class="form-input" id="calc-gst" oninput="calcOrder()" value="5" min="0">
+      </div>
+    </div>
+    <div id="calc-result"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- LEAD MODAL -->
+<div class="modal-overlay" id="lead-modal">
+  <div class="modal">
+    <div class="modal-title" id="lead-modal-title">+ New Lead</div>
+    <div class="form-grid">
+      <div class="form-field full">
+        <div class="form-label">Business Name</div>
+        <input type="text" class="form-input" id="lm-name" placeholder="Hotel / Restaurant name">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Business Type</div>
+        <select class="form-input" id="lm-type">
+          <option>Restaurant</option><option>Banquet Hall</option><option>Cafe</option>
+          <option>Dhaba</option><option>Bakery</option><option>Hotel</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <div class="form-label">Mobile</div>
+        <input type="text" class="form-input" id="lm-mobile" placeholder="9XXXXXXXXX">
+      </div>
+      <div class="form-field full">
+        <div class="form-label">Location / Address</div>
+        <input type="text" class="form-input" id="lm-location" placeholder="Area, Patna">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Per Day Use (kg)</div>
+        <input type="text" class="form-input" id="lm-perday" placeholder="e.g. 20-25 Kg">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Rate (₹/kg)</div>
+        <input type="number" class="form-input" id="lm-rate" placeholder="60">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Status</div>
+        <select class="form-input" id="lm-status">
+          <option>New</option><option>Follow-up</option><option>Sample Given</option>
+          <option>Sample Required</option><option>Order Done</option><option>Not Interested</option>
+          <option>Invalid</option><option>No Response</option><option>Visit Scheduled</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <div class="form-label">Assigned Agent</div>
+        <select class="form-input" id="lm-agent">
+          <option value="">-- Assign --</option>
+          <option>Ravindra</option><option>Ritesh</option><option>Ravi</option><option>Aditya</option><option>Mukesh</option>
+        </select>
+      </div>
+      <div class="form-field full">
+        <div class="form-label">Follow-up Note / Feedback</div>
+        <input type="text" class="form-input" id="lm-feedback" placeholder="Call karenge, sample required, etc.">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('lead-modal')">Cancel</button>
+      <button class="btn btn-amber" onclick="saveLead()">Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAMPLE MODAL -->
+<div class="modal-overlay" id="sample-modal">
+  <div class="modal">
+    <div class="modal-title">+ New Sample Entry</div>
+    <div class="form-grid">
+      <div class="form-field full">
+        <div class="form-label">Business Name</div>
+        <input type="text" class="form-input" id="sm-name">
+      </div>
+      <div class="form-field full">
+        <div class="form-label">Address</div>
+        <input type="text" class="form-input" id="sm-addr">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Mobile</div>
+        <input type="text" class="form-input" id="sm-mobile">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Date</div>
+        <input type="date" class="form-input" id="sm-date">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Quantity (kg)</div>
+        <input type="number" class="form-input" id="sm-qty" value="5">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Rate</div>
+        <input type="number" class="form-input" id="sm-rate" value="60">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Payment</div>
+        <select class="form-input" id="sm-payment"><option>No</option><option>Yes</option><option>Pending</option></select>
+      </div>
+      <div class="form-field">
+        <div class="form-label">Per Month Use</div>
+        <input type="text" class="form-input" id="sm-month" placeholder="e.g. 300 KG">
+      </div>
+      <div class="form-field">
+        <div class="form-label">Delivered By</div>
+        <select class="form-input" id="sm-agent">
+          <option value="">--</option>
+          <option>Ravindra</option><option>Ritesh</option><option>Ravi</option><option>Aditya</option><option>Mukesh</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <div class="form-label">Status</div>
+        <select class="form-input" id="sm-status">
+          <option>Delivered</option><option>Pending</option><option>Sample Required</option><option>Feedback Received</option>
+        </select>
+      </div>
+      <div class="form-field full">
+        <div class="form-label">Notes</div>
+        <input type="text" class="form-input" id="sm-notes">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('sample-modal')">Cancel</button>
+      <button class="btn btn-amber" onclick="saveSample()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <div class="modal-title">+ New Order</div>
+    <div class="form-grid">
+      <div class="form-field full"><div class="form-label">Business Name</div><input type="text" class="form-input" id="om-name"></div>
+      <div class="form-field full"><div class="form-label">Address</div><input type="text" class="form-input" id="om-addr"></div>
+      <div class="form-field"><div class="form-label">Mobile</div><input type="text" class="form-input" id="om-mobile"></div>
+      <div class="form-field"><div class="form-label">Date</div><input type="date" class="form-input" id="om-date"></div>
+      <div class="form-field"><div class="form-label">Qty (kg)</div><input type="number" class="form-input" id="om-qty" value="50"></div>
+      <div class="form-field"><div class="form-label">Rate (₹/kg)</div><input type="number" class="form-input" id="om-rate" value="60"></div>
+      <div class="form-field"><div class="form-label">Delivered By</div>
+        <select class="form-input" id="om-agent">
+          <option value="">--</option><option>Ravindra</option><option>Ritesh</option><option>Ravi</option><option>Aditya</option><option>Mukesh</option>
+        </select>
+      </div>
+      <div class="form-field"><div class="form-label">Status</div>
+        <select class="form-input" id="om-status"><option>Delivered</option><option>Pending</option><option>Partial</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('order-modal')">Cancel</button>
+      <button class="btn btn-amber" onclick="saveOrder()">Save Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="modal-overlay" id="feedback-modal">
+  <div class="modal">
+    <div class="modal-title">+ New Feedback</div>
+    <div class="form-grid">
+      <div class="form-field full"><div class="form-label">Business Name</div><input type="text" class="form-input" id="fm-name"></div>
+      <div class="form-field"><div class="form-label">Mobile</div><input type="text" class="form-input" id="fm-mobile"></div>
+      <div class="form-field"><div class="form-label">Date</div><input type="date" class="form-input" id="fm-date"></div>
+      <div class="form-field">
+        <div class="form-label">Category</div>
+        <select class="form-input" id="fm-cat"><option>Positive</option><option>Negative</option><option>Neutral</option><option>Re-sample</option></select>
+      </div>
+      <div class="form-field">
+        <div class="form-label">Collected By</div>
+        <select class="form-input" id="fm-agent">
+          <option value="">--</option><option>Ravindra</option><option>Ritesh</option><option>Ravi</option><option>Aditya</option><option>Mukesh</option>
+        </select>
+      </div>
+      <div class="form-field full"><div class="form-label">Feedback Details</div><input type="text" class="form-input" id="fm-text" placeholder="Customer ne kya kaha..."></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('feedback-modal')">Cancel</button>
+      <button class="btn btn-amber" onclick="saveFeedback()">Save Feedback</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const LEADS_KEY = 'koyla_leads';
+const SAMPLES_KEY = 'koyla_samples';
+const ORDERS_KEY = 'koyla_orders';
+const FEEDBACK_KEY = 'koyla_feedback';
+
+const AGENTS = ['Ravindra','Ritesh','Ravi','Aditya','Mukesh'];
+const AGENT_COLORS = ['#f59e0b','#22c55e','#3b82f6','#a78bfa','#14b8a6'];
+
+function mapStatus(r,f){
+  r=(r||'').toLowerCase().trim();
+  f=(f||'').toLowerCase().trim();
+  const combined=r+' '+f;
+  if(combined.includes('done')) return 'Order Done';
+  if(combined.includes('sample received')||combined.includes('sample recived')) return 'Sample Given';
+  if(combined.includes('sample required')||combined.includes('sample chahiye')) return 'Sample Required';
+  if(combined.includes('not interested')||combined.includes('not use')||combined.includes('not need')) return 'Not Interested';
+  if(combined.includes('wrong no')||combined.includes('invalid no')||combined.includes('not exist')||combined.includes('not valid')) return 'Invalid';
+  if(combined.includes('switch off')||combined.includes('switched off')||combined.includes('incoming not')||combined.includes('busy')) return 'No Response';
+  if(combined.includes('visit')) return 'Visit Scheduled';
+  if(combined.includes('received')||combined.includes('recived')||combined.includes('call received')) return 'Follow-up';
+  if(combined.includes('call not')||combined.includes('not received')||combined.includes('switch off')) return 'No Response';
+  return 'New';
+}
+
+const RAW_LEADS = [
+['Hotel divine inn 21','Restaurant','9199150011','Munna chak kankarbagh','','','Received','16 din ka stock'],
+['Leval up restaurent','Restaurant','8809011009','Maa ambika palace kankarbagh','','','Received','Not Use'],
+['Gabbar cafe restaurent','Restaurant','8092686288','E18 Pc colony kankarbagh','','5 Kg','Received','Sample Received'],
+['Ram babu Restaurent','Restaurant','8539855866','Chandmari Rd kankarbagh','','','Received','Not Interested'],
+['Hotel step up','Cafe','7947411410','Panch shiv mandir kankarbagh','','','Wrong no.',''],
+['Veer ji Malai Chaap Wale','Restaurant','8735020174','Pc colony kankarbagh','','','Received','Not Use'],
+['Indian Tadka','Restaurant','7905152075','3rd Floor City Centre Mall','','5 Kg','Received','Sample Received'],
+['Barbeque Nation','Restaurant','8069028721','Boring Road Patna','','','','Not provided'],
+['The Barbeque Company','Restaurant','9693999991','Bhavya Iconic Tower Gola road','','','Busy',''],
+['Zaika Restaureant','Restaurant','9801168320','Kankarbagh','','','',''],
+['Absolute Barbeque','Restaurant','7337377771','Baily Road','','','Invalid No.',''],
+['Pind Bulluchi','Restaurant','9279113300','Reliance Trends Saguna More','','5 Kg','Received','Sample Required'],
+['Spice Court','Restaurant','9204780254','Hotel Mourya Gandhi Maidhan','','','Busy',''],
+['American Inn Cafe','Restaurant','6299474143','1st Floor Anwesha Bhawan Machhua Toli','20 to 25 Kg','','Received','Sample Required'],
+['Spice Odyssey','Restaurant','9031023691','Bhutnath Road PATNA','','','Received','Talk To Later'],
+['Yo China','Restaurant','9264498971','Opp Geological office kankarbagh','','','Received','No Need Right Now'],
+['Chamapran Meat','Restaurant','9430294067','Doctors colony Kankarbagh','','','Received','No Need Right Now'],
+['Bonny Bite','Restaurant','7633069152','Rd no 6A Moinul haq stadium','','','Received','Call Later'],
+['Hari Ram Sweets','Restaurant','9334747153','Kanti Factory road kankarbagh','','','Busy',''],
+['Foxtrot Cafe','Cafe','7070703606','Road no 2 Rajendra Nagar','','','',''],
+['PAPPU CHAI','Cafe','9199589115','GANDHI MAIDIN','','','Received','Visit'],
+['KAPIL ELEVENS','Restaurant','9709100092','GANDHI MAIDIN','','','Received','Details on WA'],
+['THE FIFFTY BAKERY','Bakery','9693758527','RAJA JI SALAI LODIPUR','','','',''],
+['PIRATES OF GRILL','Restaurant','9199201288','S.P VERMA ROAD','','','Received','Sample Received'],
+['EARTHEN OVEN','Restaurant','8292828039','GHANDHI MAIDAN','','','Wrong no.',''],
+['PATNA PATALA','Restaurant','7280048486','GHANDHI MAIDAN','','','Busy',''],
+['THE CENTRAL KITC','Restaurant','9334135757','BISCOMAUN BHAWAN','','','',''],
+['TOWN HALL 22','Restaurant','9153992877','GHANDHI MAIDAN','','','',''],
+['Atihya good resta','Restaurant','9334113105','BISCOMAN BHAWAN','','','Received','Will confirm 2-3 days'],
+['pind the','Restaurant','8235357073','BISCOMAN BHAWAN','','','Received','Call Later'],
+['KARIM\'S','Restaurant','9431876377','GHANDHI MAIDAN','','','',''],
+['RAJ RASOI','Restaurant','9771430753','HATHWA TOWER','','','',''],
+['CITRUS CAFE','Restaurant','9117777410','EXHIBITION ROAD','','','Received','Visit'],
+['Bollywood treats','Restaurant','9204780258','FRASER ROAD','','','Invalid No.',''],
+['khadak dhaba','Restaurant','8709123902','ashina road','','','',''],
+['THE PLACIA','Restaurant','6200424412','ashina road','','','',''],
+['CAFÉ HIDE OUT','Cafe','9693127381','BORING ROAD','','','Received','Visit'],
+['HELLO RESTAURANT','Restaurant','9631967309','RAJANDRA NAGAR','','','',''],
+['STRATO SPHERE','Restaurant','7209888334','BORING ROAD','','','',''],
+['LA FUMEE','Restaurant','7321818181','BORING ROAD','','','',''],
+['PATNA FOODIES','Restaurant','9060228333','JAI BORING ROAD','','','',''],
+['UNDER GROUND','Restaurant','9065942242','TAPASY COMPLEX','','','Received','Not Interested'],
+['YOU FOUND ME','Restaurant','6287822110','BORING ROAD','','','',''],
+['THE HANG OUT','Restaurant','7481001122','G.V MALL','','','Invalid No.',''],
+['GOLDEN FLAVOUR','Restaurant','6299924250','BORING ROAD orchid mall','','','',''],
+['SUBWAY MAIDAN','Restaurant','9220409683','BORING ROAD','','','',''],
+['PANASIA RESTAURANT','Restaurant','9955661777','BORING ROAD','','','Received','Not Use'],
+['PAPRIKA','Restaurant','9297950106','RAJANDRA NAGAR','','','Received','Not Use'],
+['THE GRIND HOUSE','Restaurant','9582980008','RAJANDRA NAGAR','','','',''],
+['HUNGRY HOUSE','Restaurant','9297973452','CHANDRA HERO','','','Invalid No.',''],
+['THE DELHI STORY','Restaurant','9289028709','CHANDA HERO','','','',''],
+['CHILLI LIME','Restaurant','9122241515','RAJANDRA NAGAR','','','Received','Details on WA'],
+['AYUSHMAN','Restaurant','9780985321','ZERO MILE','','','',''],
+['BIRYANI HAVELI','Restaurant','8002038989','ZERO MILE','','5 Kg','Received','Sample Received'],
+['Foresto paradise','Restaurant','9264455504','Patna One plaza','','','','Already use charcoal'],
+['Town Hall','Restaurant','9153992877','Shalimar sweets lohiya nagar','','','',''],
+['Moti mahal','Restaurant','7061843478','panch shiv mandir kankarbagh','','','Received','Sample Received'],
+['four seasons','Restaurant','7631415151','Doctor colony kankarbagh','','','Received','Details Send'],
+['Amritsar Haveli','Restaurant','9905473974','gytri mandir road kankarbagh','','','Received','Sample Received'],
+['Madhuram cafe','Restaurant','7857964970','A1 housing board kankarbagh','','','',''],
+['10 To 10 restaurent','Restaurant','9955999284','Shalimar sweets lohiya nagar','','','',''],
+['The Grind house','Cafe','9582980008','pc colony kankarbagh','','5 Kg','Received','Sample Received'],
+['Alpine restaurent','Restaurant','7970725222','Main road kankarbagh','','5 Kg','Received','Sample Received'],
+['Paradise the barbeque','Restaurant','9297999905','Shalimar sweets lohiya nagar','','5 Kg','Received','Sample Received'],
+['Koyla Da Barbeque','Restaurant','9955996020','Rajendra nagar overbridge','','','Received','Visit'],
+['Grill INN','Restaurant','9631491121','kankarbagh sai infinity mall','','','INCOMING CALL NOT AVAILABLE',''],
+['Haldi ram','Restaurant','7280048160','kankarbagh','','','Wrong number',''],
+['The glass house','Restaurant','9065596966','panch shiv mandir kankarbagh','','','Received','Sample Received'],
+['Panasia','Restaurant','9955661777','opp rajendra nagar terminal','','','Received','Sample Received'],
+['Skyfall Rooftop','Restaurant','9031027446','near pc colony lohiya nagar','','5 Kg','Received','Sample Received'],
+['Garlic gardan','Restaurant','9122582950','kali mandir road sanjay nagar','','5 Kg','Received','Sample Received'],
+['Nothen classic','Restaurant','6206804301','ram krishna nagar patna','','','Received','Meeting'],
+['swad e dawat','Restaurant','7781977668','E 32 Pc colony malahi pakri','','','Received','Manager Not Available'],
+['sawastik','Restaurant','9334910481','postal park','','','Received','Sent 20Kg @Rs.45'],
+['Hotel grand inn','Restaurant','6204180591','bhutnath opp metro station','','5 Kg','Received','Sample Received'],
+['D HOOTCAFE','Cafe','8436367777','Sri Krishna Puri Rd Basant Bihar','','','Call received','Meeting ke baad'],
+['FOOD BOX','Restaurant','9279696856','North Sri Krishna Puri Patna','','','Received','Not Use'],
+['THE POT BELLY','Restaurant','7091910283','Bailey Rd inside Bihar Museum','','','Call received','No need'],
+['ANGEETHI','Restaurant','7091910283','Gharounda Complex Bailey Rd','','','Call received','No need'],
+['GHOOMAR','Restaurant','9031296999','Ambition Mall Raja Bazar','','','Received','Not Use'],
+['WISTERIA CAFE','Cafe','7870889996','Hari Charan Complex Bailey Rd','','','Call not received',''],
+['ZORKO','Restaurant','9334107050','Raghunath Path Bailey Rd','','','Call not received',''],
+['INDIAN CAFE','Restaurant','7488602318','Exhibition Rd Opposite LIC','','5 KG','Received','Sample Required'],
+['SPICE ODYSSEY','Restaurant','9031023691','Bhootnath Rd MG Nagar','','','Call received','Owner ayega to baat'],
+['IMPERIAL CAFE','Restaurant','9155591914','Riding Rd near Airport','','','Call received','Details on whatsapp'],
+['THE TAJ MULTICUISINE','Restaurant','9031655358','Lower Dakbungloow Rd Hajipur','','','Received','Right now not need'],
+['Golden bowl','Restaurant','7250496347','Kachahari Fld Rd Hajipur','','','',''],
+['Cafe D3 & Restro','Cafe','9006516677','INFRONT OF AAKASH GANGA Hajipur','','','Received','Rate high'],
+['THE RED FOX','Restaurant','7673782770','SUBHASH CHOWK Hajipur','','','',''],
+['AYUSHMAN','Restaurant','9508716673','ZERO MILE','','5 KG','Received','Sample Received'],
+['RQ Banquet Hall','Banquet Hall','9031830012','Nutan Plaza Fraser Road Area','','','Received','Not Use'],
+['The Patna Palace Banquet','Banquet Hall','8340478727','Central Mall New Dak Bunglow Rd','','5 KG','Received','Sample Required'],
+['The Grand Ivory','Banquet Hall','9821300944','Biscomaun Bhawan Gandhi Maidan','','','Received','Call if need'],
+['Haveli Patna','Banquet Hall','7719067185','Boring Canal Rd Mainpura','','','Call received','No need'],
+['Maple Banquet','Banquet Hall','7677370738','SP Verma Road near Radio Station','','','Received','Not Required'],
+['Patna Banquet Hall','Banquet Hall','9308881228','BPCL Road Sipara Patna','','','Received','Not Use'],
+['9 to 9 Banquet','Banquet Hall','9204052601','Nutan Plaza Fraser Road Area','','','Call received','No need'],
+['Touch of Cozy','Banquet Hall','7986519662','Rajeev Nagar Digha Ghat','','','Received','Not Use'],
+['Red Carpet Banquet','Banquet Hall','9835023120','Orchid Mall Boring Road','','','Call received','Hoga to btayenge'],
+['Royal Palace Banquet Hall','Banquet Hall','9209300233','Ranjan Path Bailey Rd','','','Received','Sample Required'],
+['Bhagwat Banquets','Banquet Hall','9709111125','Bhagwat Nagar Main Rd','','','Received','Not Required'],
+['The Orchid Banquet','Banquet Hall','9990382050','Patliputra Golambar','','','',''],
+['Amrapali Banquets','Banquet Hall','6122507997','Sone Bhawan Beer Chand Patel Marg','','','',''],
+['4 Seasons Banquet Hall','Banquet Hall','6299225445','Saidpur Rd Bajrangpuri','','','',''],
+['Imperial Garden','Banquet Hall','7481815891','Sadaquat Ashram Patliputra Colony','','','',''],
+['BAILEY BANQUET','Banquet Hall','9135555555','Bailey Rd near Harilal RPS More','','','',''],
+['The Aurum','Banquet Hall','6262847777','New Patliputra Colony','','','',''],
+['GRAND SNEH BANQUET','Banquet Hall','9263989723','METRO PILLER NO. 172 Pahari','','','',''],
+['Shangri-La Palace','Banquet Hall','7070218080','Bailey Rd near Saguna More','','','',''],
+['ALL SEASONS RESORT','Banquet Hall','9708711111','Jaganpura Rd Ramkrishan Nagar','','','',''],
+['Parisha Premium Palace','Banquet Hall','7870747576','Kumhrar Rd behind Harilal','','','',''],
+['Rajmahal Marriage Garden','Banquet Hall','9334111876','near Manokamna Mandir Rukanpura','','','',''],
+['AYUSH BANQUET HALL','Banquet Hall','7667279371','Bypass Rd near Urja TVS Shivpuri','','','',''],
+['Ritiriwaz Resort','Banquet Hall','9199399066','Bhupatipur Main Rd New Atwarpur','','','',''],
+['Delhi Darbar Banquet','Banquet Hall','7320094195','near St. Michael School Kurji','','','',''],
+['The Buddha Regency','Banquet Hall','7970727272','Transport Nagar Rd Kumhrar','','','',''],
+['Hotel Samrat Banquet','Banquet Hall','7033931165','Fraser Rd Fraser Road Area','','','Number busy',''],
+['S R Garden','Banquet Hall','9334988690','Patna-Gaya-Dobhi Rd Sipara','','','Received','Not Required'],
+['Raj Palace banquet','Banquet Hall','9534310912','Lohar Ln Musallahpur Hat','40 KG','60','Received','Sample Required'],
+['UMRAO THE BANQUET','Banquet Hall','9708544444','SH 1 Paijawa Patna','','5 Kg','Call received','Owner not available'],
+['Secret Medows','Banquet Hall','6201380316','NH-30 near Hyundai showroom','','','','Send details'],
+['Ridhi Sidhi Marriage','Banquet Hall','9771975443','Patliputra Path Rajendra Nagar','','','','Not Required'],
+['Royal Palace Banquet','Banquet Hall','9209300233','Ranjan Path Bailey Rd','','','Received','Sample Required'],
+['Swayamvar Utsav Hall','Banquet Hall','9534405876','Tej Pratap Nagar Rd','30 KG','60','Sample Required',''],
+['Aditi Community Center','Banquet Hall','9006652441','Chajju Bagh Patna','','','Received','Meeting'],
+['Celebration Point','Banquet Hall','9835609736','Harihar Path Keshri Nagar','','','Received','Call if need'],
+['Marhaba Banquet Hall','Banquet Hall','9199931466','Chitkohra Patna','','','Received','Call if need'],
+['RQ BANQUET AND DINE','Banquet Hall','9031830011','Fraser Rd HARDI COMPLEX','','5 Kg','Sample Required',''],
+['Golden Garden','Banquet Hall','9934859620','Sardar Patel Marg Sipara','','','Received','Details send'],
+['Hotel Jharokha Banquets','Banquet Hall','9608600891','New Jaganpura near Ford Hospital','','','Received','Call Later'],
+['Sri Mundrika Premium Vatika','Banquet Hall','9264495221','Jaganpura Bypass Rd ITI College','','','Received','Details send'],
+['Jai Maa Utsav Hall','Banquet Hall','9334608082','BPCL Rd near Ajay Bhawan Sipara','','','Received','Not use charcoal'],
+['Level up Restaurant Banquet','Banquet Hall','8809011009','Maa Ambika Palace Kankarbagh','','','Received','Details send'],
+['SINGH LAWN MARRIAGE HALL','Banquet Hall','9308479770','Ashiana-Digha Rd Yadav Colony','','','Received','No use'],
+['DANAPUR CLUB','Banquet Hall','9431882960','Saguna Khagaul Rd Danapur','','','','Not Required'],
+['Bandhan Banquet Hall','Banquet Hall','9167912182','Rajendra Nagar Patna','','','Received','Call Later'],
+['Hotel Sweta Villa Banquet','Banquet Hall','9142964600','Kankarbagh Main Road','','','','Not use in hotel'],
+['Moti Mahal Delux','Restaurant','7070795434','Mahadev Astha Patna City','40','60','Sample Required',''],
+['Biryani Palace','Restaurant','9525193827','Patna Sahib Railway station','20kg','60/kg','Received','Order 20kg needed'],
+['Swarnim Restaurant','Restaurant','6206452961','Chowk Shikarpur Flyover Patna City','','','Received','Details Send'],
+['GRAND BIRYANI MAHAL','Restaurant','9631072666','Chowk Shikarpur Patna City','30','60','Sample Required',''],
+['My First Flight Restaurant','Restaurant','8252307209','Pahari Rd Agam Kuan Ranipur','40','60','Sample Required',''],
+['Zaika Hut','Restaurant','8709626940','Sampatchak Main Rd Sona Gopalpur','15 Kg','60/Kg','Received','Follow up after 1 day'],
+['Spice Odyssey','Restaurant','9031023691','Bhootnath Rd MG Nagar','','','','Purchasing team will call'],
+['Barbeque Company','Restaurant','7091895888','Bhavya Iconic Tower Gola road','','','Received','Call Later'],
+['Barbeque Company 4th','Restaurant','7091989989','4th floor JP complex Boring Rd','100','60','Received','Sample Required'],
+['Barbeque Nation Patna One','Restaurant','8069028730','8th Floor Patna One Mall','','','',''],
+['Barbeque Nation Infinity','Restaurant','9065520952','5th Flor Infinity Mall Baily Road','','','',''],
+['Patna Darbar','Restaurant','9142805071','R R Complex Ramnagri More Ashiana','','5 Kg','Received','Sample Required'],
+['The Royal Jail Restro','Restaurant','9065668055','Saguna More Kaliket Nagar','','5 Kg','Received','Sample Required'],
+['TEN 11','Restaurant','7257000187','Sona Centre Saguna-Danapur','20 to 25 Kg','Rs 60/Kg','Received','Sample Required - 1 tonne if good'],
+['Aadhya andand vihar','Restaurant','9334401125','Baily road RPS more','','','Switched Off',''],
+['Bihari baithka','Restaurant','9153915307','Baily road RPS more','','','',''],
+['Guffa bbq','Restaurant','7549827777','Opposite Gola Road Bailey Road','','','',''],
+['Cafe d light','Cafe','7903029008','Saguna more Khagaul road','','','',''],
+['Paris Dream','Restaurant','7549889663','Bishop scott School road','','','',''],
+['Hotel Navya Grand','Hotel','8700362526','Khemnichak Patna','','','',''],
+['Ayushman Restaurant Cafe','Restaurant','9508716873','Badi Pahary Jakariyapur','','','Received','DONE'],
+['La Fumee Boring Rd','Restaurant','7321818181','Opp Cimage Boring Road Patna','','','',''],
+['Regalia','Restaurant','6201876689','4th Floor Orchid Mall Boring Road','','','',''],
+['D.Halloween Restro','Restaurant','9771182468','opp Durga Mandir Anisabad','','','Received','Sample Required'],
+['Swad Lajawab','Restaurant','7488355997','AIIMS Rd Saida Nagar Khagaul','','','',''],
+['Dhaba & Kabab Wala','Restaurant','9386088936','PC Colony Rd opp Water Tank','','5 Kg','Sample Required',''],
+['Ram Pratap Garden','Banquet Hall','8789124117','Kankarbagh Bankman Colony','','','Received','Not Use'],
+['THE ATITHI BANQUET','Banquet Hall','9473407704','Kanti Factory Rd Chitragupta Nagar','','','',''],
+['Avasar Hall','Banquet Hall','9334414016','Kankarbagh Main Rd near KFC','','','Switched off',''],
+['Bihar Utsav Hall','Banquet Hall','9304387251','90 Feet Rd Bhagwat Nagar','','','Received','If need call'],
+['Gokul Banquet','Banquet Hall','9399598931','Super Market Kankarbagh','','','Received','Visit'],
+['Anand Utsav Hall','Banquet Hall','9608834557','90 Feet Rd Bhabha Colony','','','',''],
+['Chanakya Garden Banquet','Banquet Hall','9471813362','Chanakya Nagar Kankarbagh','','','Received','Detail sent order after'],
+['Savitri Rasoi Banquet','Banquet Hall','7209592530','Kankarbagh Road BH Colony','','','Received','Call Later'],
+['Poddar Utsav Hall','Banquet Hall','9304466929','Kankarbagh East Ashok Nagar','','','Received','Not Use'],
+['Jha Community Hall','Banquet Hall','9304669413','Road Number 14B Kankarbagh','','','Received','Not Use'],
+['Radhesh Banquet','Banquet Hall','9006325111','Bhagwat Nagar Chauraha Kumhrar','','','Wrong no.',''],
+['Urmila Utsav Hall','Banquet Hall','9431057262','Chandmari Rd Kankarbagh','','','Received','Not use charcoal'],
+['The sweet wife restaurant','Banquet Hall','9431828382','Shivaji Park Gate Kankarbagh','','','Received','DONE'],
+['Hotel Samrat International','Banquet Hall','7033931165','Fraser Rd Fraser Road Area','','','Received','Call Later'],
+['Hotel Gargee Grand','Banquet Hall','9771471000','Exhibition Rd Gandhi Maidan','','','Received','Not Use'],
+['Ashoka Banquet Hall','Banquet Hall','6122203040','Gandhi Maidan Rd Raja Ji Salai','','','Received','Not use charcoal'],
+['SVR Hotel Banquet','Banquet Hall','9264430702','Rajendra Nagar terminal','','','Received','Not Use'],
+['Jalsa Banquet Hall','Banquet Hall','9451153370','Exhibition Rd Salimpur Ahra','','','Received','Cut down phone'],
+['Bloom kitchen Banquet','Banquet Hall','6206039114','Vijay Nagar Rd near NBCC Tower','','5 Kg','Received','DONE'],
+['AB\'S absolute barbecues','Restaurant','7707008880','centro mall fraser road','','','Received','DONE'],
+['BBQ grills on wheels','Restaurant','7004741731','vidyapati marg patna','','','Received','DONE'],
+['Skyfall Rooftop 2','Restaurant','9031027446','near pc colony lohiya nagar','','','Received','DONE'],
+['Garlic gardan 2','Restaurant','8851548706','kali mandir road sanjay nagar','','','Received','DONE'],
+['Barbeque Nation Main','Restaurant','9065520956','8th Floor Patna One Mall','','','Received','OFFLINE Visit DONE'],
+['Litti Baati','Restaurant','8084740805','Devarun Apartment Bhikhana Pahari','15 to 20 Kg','Rs 60/Kg','Received','Sample Required'],
+['Mohan ji Dhaba','Dhaba','9931651568','Jakriyapur Vaisniv hospital road','','Rs 60/-','Received','Delivery on Monday'],
+['Green vatika','Banquet Hall','9304688969','Jakriyapur','','Rs 60/-','Received','DELIVERED'],
+['shama dhaba','Dhaba','9068128412','opps NRL bhagvat nagar','','Rs 60/-','Received','DELIVERED'],
+['D Ahaar in','Restaurant','9304066264','Jakriyapur','','Rs 45/-','Received','Delivered'],
+['Champaran Meat House','Restaurant','9709050025','GOLAMBER ANISHABAD','','Rs 60/-','Received','Sample Received'],
+['Old Champaran Meat House','Restaurant','7033333223','Jagdeo Path Dhanaut','','Rs 60/-','Received','Sample Received'],
+['NH 30','Restaurant','9065555579','JAKARIYAPUR PAHARI','','','Received','Not use charcoal'],
+['Golden Curry Restaurant','Restaurant','8603130512','Sohgi More Sampatchak','','RS 60/-','Received','Not Interested'],
+['Fun N Food Family','Restaurant','7646037871','Imperial Arcade Parsa Bazar','','','Received','Not use charcoal'],
+['OMI HOUSE CAFE','Cafe','9234037023','BARIRIYA CHAKBARIYA','','RS 60/-','Received','Not Use'],
+['Ashoka Sweet Namkeen','Restaurant','8210631221','SAMPACHAK','5 Kg','RS 60/-','Received','Sample Received'],
+['Madhu Marwari Basa','Restaurant','9508299750','Piller no-186 Bairiya bus stand','','RS 60/-','Received','Detail Required'],
+['Funtasia Restaurant','Restaurant','','Water park Chainpura Bihar','','RS 60/-','Received','Detail Required'],
+['STAR RESTAURANT','Restaurant','7320853550','Fantsiya Water Park Parsa Bazar','','','Received','Details on whatsapp'],
+['Hotel Glance Inn','Restaurant','9135001600','Gaya Rd near Bairiya Bus Stand','','','Received','Not use charcoal'],
+['Crypt Restaurant Cafe','Cafe','7654207776','Agam Kuan Chhoti Pahari','','RS 60/-','Received','CLOSED'],
+['Certified Bawarchi','Restaurant','6200902117','Govindpur More AIIMS Rd','','RS 60/-','Received','Call Later'],
+['KUSHUM HOTEL','Hotel','9508571793','NH-139 near AIIMS Patna Road','','RS 60/-','Received','Sample Required'],
+['MannVihar Family Restaurant','Restaurant','9334760444','KURJI','','','',''],
+['royalisto cafe restro','Cafe','7004151837','KANKARBAGH','','','',''],
+['Spice Grill','Restaurant','9006081176','KRISHNA PURI','','','',''],
+['CookBook Cafe','Cafe','9090380803','PATLIPUTRA COLONY','','','',''],
+['Spice Roots','Restaurant','9693040124','BANKMAN COLONY','','','',''],
+['Grill World Restaurant','Restaurant','9525000081','BALAJI NAGAR DANAPUR','','','',''],
+['ROOFTOPz Botanical Restaurant','Restaurant','7765090955','BANKMAN COLONY','','','',''],
+['The Hotel Bliss','Hotel','9031025127','RAMKRISHNA NAGAR','','','',''],
+['Kitchen & Co','Restaurant','7766091121','CHITRAGUPTA NAGAR','','','',''],
+['Surbhi Dhaba','Dhaba','7979959051','SP Verma Rd old jakkanpur','','','',''],
+['HOTEL KHANA KHAJANA','Hotel','9835057899','HANUMAN NAGAR','','','',''],
+['Hotel Shubh Sarthak','Hotel','7209279827','FRASOR ROAD','','','',''],
+['Biryani & Grills Cafe','Cafe','7033622111','PATLIPUTRA COLONY','','','',''],
+['DESI TADKA','Restaurant','8076989962','FRASOR ROAD','','','',''],
+['The North Face Cafe','Cafe','9709930084','LOHIA NAGAR','','','',''],
+['10 Hours Family Restaurant','Restaurant','9110010118','GARDANIBAGH','','','',''],
+['Shivam Family Restaurant','Restaurant','7070033555','CHITRAGUPTA NAGAR','','','',''],
+['Biryani House','Restaurant','6207438370','SALIMPUR AHRA','','','',''],
+['HOT GRILLS','Restaurant','7319828222','ANAND PURI','','','',''],
+['COOKING BIRD','Restaurant','9386522704','KANKARBAGH','','','',''],
+['The Tables','Restaurant','8969402122','KANKARBAGH','','','',''],
+['Flame wok','Restaurant','9031860364','KANKARBAGH','','','',''],
+['Blue Mermaid Cafe','Cafe','7004039577','KANKARBAGH','','','',''],
+['Bluemoon cafe','Cafe','9006701022','KANKARBAGH','','','',''],
+['Lord of Food','Restaurant','8210491325','KANKARBAGH','','','',''],
+['Singh Saheb','Restaurant','9135912121','KANKARBAGH','','','',''],
+['Unplugged Dineout','Restaurant','9155772224','KANKARBAGH','','','',''],
+['Tandooriwala','Restaurant','9386804138','KRISHNA PURI','','','',''],
+['Roti Restaurant','Restaurant','8083980701','BORING ROAD','','','',''],
+['Tasty Kitchen','Restaurant','6206773176','DANAPUR','','','',''],
+['TANDOOR TIME','Restaurant','7488122517','KESHRI NAGAR','','','',''],
+['R.R.Restaurant','Restaurant','6200009242','KRISHNA PURI','','','',''],
+['New Hungry Hope','Restaurant','9546845930','BANKMAN COLONY','','','',''],
+['Cafe 13','Cafe','9525566665','ANAND PURI','','','',''],
+['Kamat Restaurant','Restaurant','9693212206','ALPANA MARKET','','','',''],
+['VANI\'S KITCHEN','Restaurant','9771499577','BANKMAN COLONY','','','',''],
+['Tandoori Treatz','Restaurant','7545998854','KAUTILYA NAGAR','','','',''],
+['Mutton Mafia Restaurant','Restaurant','9570694586','KURJI','','','',''],
+['Pubg Dhaba','Dhaba','9523345498','AG COLONY','','','',''],
+['The Food Island','Restaurant','9798919690','KAUTILYA NAGAR','','','',''],
+['DESI CHULHAA','Restaurant','7654831843','MANIPURA','','','',''],
+['Rahim\'s Mughlai Awadhi','Restaurant','9810042709','KURJI','','','',''],
+['The Highway Restaurant','Restaurant','9102476545','Near BMP 16 Danapur Khagaul','','','',''],
+['Roofchef','Restaurant','7070609910','Federal Colony Phulwari Sharif','','','',''],
+['Barbeque Bites','Restaurant','9304157776','NH139 Phulwari Sharif','','','',''],
+['Mahfil Cafe & Restaurant','Cafe','9942000280','Opposite Chappan Bhog Phulwari','','','',''],
+['Swayamvar marriage HALL','Banquet Hall','9304036603','Gaya-Patna Main Rd Sipara','','','','Not Required'],
+['Aura Banquet Hall','Banquet Hall','6287542501','Income Tax Chauraha Kidwaipuri','','','',''],
+['Patna Resort','Banquet Hall','8434860485','Near Don Bosco School Digha','','','',''],
+['Balaji Banquets Club','Banquet Hall','9934321169','Don Bosco Academy Ashiana-Digha','','','',''],
+['Unique Garden','Banquet Hall','9973931009','Bailey Rd Jagdeo Path Rukanpura','','','',''],
+['Le Gardenia','Banquet Hall','9939369089','Ranjan Path Bailey Rd RPS More','','','',''],
+['Hotel Patliputra Exotica','Banquet Hall','8190000075','Exhibition Rd Lodipur Patna','','','','Not Required'],
+['Alina Resorts','Banquet Hall','8102915553','Maharaja Kameshwar Complex Fraser Rd','','','','Not Required'],
+['Sheesh Mahal Banquet','Banquet Hall','9835174350','Gokhula Path Bailey Rd Danapur','','','','Not Required'],
+['Parisha Premium Palace','Banquet Hall','7870747576','Kumhrar Rd behind Harilal','','','Received','Call Later (driving)'],
+['SHARSH HALL','Banquet Hall','6299257357','KRRISH HUNDAI KANKARBAGH','','','',''],
+['vista haven','Banquet Hall','9241887453','kankarbagh','','','Received','Not Required'],
+['gokul banquet','Banquet Hall','9399598931','kankarbagh','','','',''],
+['the buddha regency','Banquet Hall','7970727272','transport nagar','','','',''],
+['DIWAAN FOODS GRILL','Restaurant','9304530468','Alamganj Patna','','','Received','Not interested'],
+['Hotel Shagun','Hotel','7763930936','National Highway 30 Begampur','','','','Not Interested'],
+['17 Degrees','Restaurant','9204851717','6th floor P&M Mall','','','','Not Use'],
+['Bloom kitchen','Restaurant','6206039114','Vijay Nagar Rd near NBCC Tower','','','','Not Interested'],
+['The Imperial Spice','Restaurant','9128374708','Opposite Aaditya Vision Gaya Road','','','Not received',''],
+['BBQ COMPANY 5th','Restaurant','7091895888','5th flr Bhavya Iconic Tower Gola','','','Received','Call Later'],
+['Food Village','Restaurant','7542072385','KANKARBAGH','','','',''],
+['Bawarchi Restaurant','Restaurant','9507207333','KANKARBAGH','','','',''],
+['Bhatti Bites','Restaurant','7061758588','KANKARBAGH','','','',''],
+['Heaven Meal 24X7','Restaurant','8871240585','FRASOR ROAD','','','',''],
+['Grillworld Danapur','Restaurant','9525000081','Saguna More Bala ji Nagar','','','Switch Off',''],
+['Highway Junction','Restaurant','8860363413','anand palace Baily Road','','','',''],
+['Geetajanli Bahar','Restaurant','9709730997','Pargati tower danapur','','','',''],
+['Proso pyare','Restaurant','9525516555','baily road subhash nagar','','','',''],
+['The seven','Cafe','8434137120','Saguna more Khagaul road','','','',''],
+['Apna Adda roof top','Cafe','7677557555','Danapur patna ram jaipal nagar','','','',''],
+['The dining room','Restaurant','7765020202','baily road vatika premier hotel','','','',''],
+['Bikaner Elite','Restaurant','8448441056','Baily road patna','','','',''],
+['Paprika Baily','Restaurant','9297905134','baily road sk puram','','','',''],
+['Frindes food','Restaurant','6124480182','Digha aiims pillar no 203','','','',''],
+['Austuara','Cafe','9153923765','Sri Krishna Nagar Kidwaipuri','','','',''],
+['The Down Town Cafe','Cafe','8407078989','Sports Complex Pc colony kankarbagh','','','',''],
+['Satvik The Inside','Restaurant','8709055980','Azad Hind Market Arya Kumar Road','','','',''],
+['Pirates of Grill 5th','Restaurant','7303925791','5th Floor Jd Mall Sp Verma Road','','','',''],
+['Sagar Family Restaurant','Restaurant','9693214424','West Rajendra Nagar Over Bridge','','','',''],
+['Smarat Hotel','Hotel','9798845221','Service Road Ram Krishna Nagar','','','',''],
+['Champaran family restaurant','Restaurant','7061838360','Pahari main road Agam Kuan','','','',''],
+['KENCHUR RESTAURANT','Restaurant','8603169642','Birat Complex Boring Rd SK puri','','','',''],
+['The Biriyani Mahal','Restaurant','6200306954','Fraser Road Patna','','','Received','Not Interested'],
+['Pukhar Foods','Restaurant','8051707172','2 AIIMS Rd near CANARA BANK','','','Call Not Received',''],
+['Mansi Food','Restaurant','7209477358','Cheditola Prabha complex AIIMS Rd','','','Switch Off',''],
+['A V FOOD PLAZA','Restaurant','6201760243','Walmi AIIMS Rd Saida Nagar','','','Switch Off',''],
+['Adarsh family restaurant','Restaurant','8252669118','near v mart Sampatchak','','','Received','Not Respond'],
+['VIp hotel & restaurant','Hotel','8825308728','Gaya patna road Sampatchak','','','Call Not Received',''],
+['FOOD POINT','Restaurant','9693579404','SOGI MORE','','RS 60/-','',''],
+['Ahuna The Swad','Restaurant','7638040864','Abdullahchak Bairiya Patna Road','','RS 60/-','INCOMING CALL NOT AVAILABLE',''],
+['AMIT RAJ','Restaurant','8434942195','SAMPACHAK','','','Received','Not Interested'],
+];
+
+function buildLeads(){
+  return RAW_LEADS.map((r,i)=>({
+    id:i+1,
+    name:r[0],type:r[1],mobile:r[2],location:r[3],
+    perDayUse:r[4],rate:r[5],remark:r[6],feedback:r[7],
+    status:mapStatus(r[6],r[7]),
+    agent:'',dateAdded:new Date(Date.now()-Math.random()*7776000000).toISOString().split('T')[0],
+    followupNote:r[7]
+  }));
+}
+
+function initLeads(){
+  const stored=localStorage.getItem(LEADS_KEY);
+  if(stored) return JSON.parse(stored);
+  const leads=buildLeads();
+  localStorage.setItem(LEADS_KEY,JSON.stringify(leads));
+  return leads;
+}
+
+const RAW_SAMPLES=[
+['04-04-2026','Indian Tadak','Restaurant','City Center Mall','7905152075',5,60,'No','','','Delivered'],
+['04-04-2026','Moti Mahal','Restaurant','Patna City Mahadev Astha','7070795434',5,60,'No','1200 KG','','Delivered'],
+['04-04-2026','Ashoka Sweet Namkeen','Restaurant','SAMPACHAK','8210631221',5,60,'No','300 KG','','Delivered'],
+['04-04-2026','PAPPU CHAI','Cafe','GANDHI MAIDIN','9199589115',5,60,'No','','','Delivered'],
+['04-04-2026','CITRUS CAFE','Restaurant','EXHIBITION ROAD','9117777410',5,60,'No','','','Delivered'],
+['04-04-2026','CAFÉ HIDE OUT','Cafe','BORING ROAD','9693127381',5,60,'No','','','Delivered'],
+['04-04-2026','Champaran Meat House','Restaurant','GOLAMBER ANISHABAD','9709050025',10,60,'No','600 KG','','Delivered'],
+['04-04-2026','Moti Mahal Kankarbagh','Restaurant','Panch shiv mandir kankarbagh','7061843478',5,60,'No','1200 KG','','Delivered'],
+['04-04-2026','Moti Mahal Delux','Restaurant','Mahadev astha Patna city','7070795434',5,60,'No','1200 KG','Ravindra & Aditya','Delivered'],
+['04-04-2026','GRAND BIRYANI MAHAL','Restaurant','CHOWK SHIKARPUR PATNA CITY','9631072666',5,60,'No','300 KG','','Delivered'],
+['04-04-2026','My first flight restaurant','Restaurant','PAHARI RD AGAM KUAN','8252307209',5,60,'No','300 KG','','Delivered'],
+['11-04-2026','Mohan ji Dhaba','Dhaba','Jakriyapur Vaisniv hospital road','9931651568',5,60,'No','600 KG','','Delivered'],
+['11-04-2026','Ravika banquet hall','Banquet Hall','Jakriyapur Vaisniv hospital road','7764979371',5,60,'No','','','Delivered'],
+['11-04-2026','Green vatika','Banquet Hall','Jakriyapur','9304688969',5,60,'Yes','300 KG','','Delivered'],
+['11-04-2026','shama dhaba','Dhaba','opps NRL bhagvat nagar','9068128412',5,60,'Yes','','','Delivered'],
+['11-04-2026','D Ahaar in','Restaurant','Jakriyapur','9304066264',10,45,'Pending','300 KG','','Delivered'],
+['24-04-2026','GRAND BIRYANI MAHAL','Restaurant','CHOWK SHIKARPUR PATNA CITY','9631072666',5,60,'No','300 KG','','Sample Required'],
+['24-04-2026','Patna Darbar','Restaurant','Ramnagri','9142805071',5,60,'No','10 kg per day','','Sample Required'],
+['24-04-2026','INDIAN CAFE','Restaurant','Exhibition Rd Opposite LIC Patna','7488602318',20,60,'No','','','Sample Required'],
+['24-04-2026','The Patna Palace Banquet','Banquet Hall','Central Mall New Dak Bunglow Rd','8340478727',5,60,'No','','','Sample Required'],
+['24-04-2026','Royal Palace Banquet Hall','Banquet Hall','Ranjan Path Bailey Rd','9209300233',5,60,'No','','','Sample Required'],
+['24-04-2026','HOTEL MYFAIR','Hotel','Opp bank of India fraser rd area','9153987254',5,60,'No','','Ravindra & Aditya','Delivered'],
+['24-04-2026','HOTEL ROYAL PALACE','Hotel','Kankarbagh main rd rajendra nagar terminal','8651059450',5,60,'No','','Ravindra & Aditya','Delivered'],
+['24-04-2026','BBQ COMPANY','Restaurant','4th floor Jp complex Boring Rd','7091989989',10,60,'No','3000KG','Ravindra & Ravi','Delivered'],
+['24-04-2026','PIRATES OF GRILL','Restaurant','S.P VERMA ROAD','9199201288',5,60,'No','','Ravindra & Ravi','Delivered'],
+['24-04-2026','American Inn Cafe','Restaurant','1st Floor Anwesha Bhawan Machhua Toli','6299474143',5,60,'No','600kg','','Sample Required'],
+['27-04-2026','TEN 11','Restaurant','Sona Centre Saguna-Danapur','7257000187',20,60,'No','','Mukesh & Ritesh','Delivered'],
+['27-04-2026','Litti Baati','Restaurant','Devarun Apartment Bhikhana Pahari','8084740805',20,60,'No','600Kg','Mukesh & Ritesh','Delivered'],
+['27-04-2026','Biryani Palace','Restaurant','Patna Sahib Railway station','9525293827',20,60,'Yes','600Kg','Ravindra & Ravi','Delivered'],
+['02-05-2026','D.Halloween Restro','Restaurant','opp Durga mandir Anissabad','9771182468',20,60,'No','','Aditya','Sample Required'],
+['02-05-2026','American inn Cafe','Cafe','1st floor anwesha bhawan machhua toli','6299474143',20,60,'No','','Aditya','Sample Required'],
+['02-05-2026','My first flight restaurant','Restaurant','Pahari rd agam kuan ranipur','8252307209',20,60,'No','','Aditya','Sample Required'],
+['02-05-2026','Pind Bulluchi','Restaurant','6th Floor Reliance Trends Saguna More','9279113300',20,60,'No','','Aditya','Sample Required'],
+];
+
+function initSamples(){
+  const stored=localStorage.getItem(SAMPLES_KEY);
+  if(stored) return JSON.parse(stored);
+  const s=RAW_SAMPLES.map((r,i)=>({
+    id:i+1,date:r[0],name:r[1],type:r[2],address:r[3],mobile:r[4],
+    qty:r[5],rate:r[6],payment:r[7],perMonth:r[8],agent:r[9],status:r[10],notes:''
+  }));
+  localStorage.setItem(SAMPLES_KEY,JSON.stringify(s));
+  return s;
+}
+
+const RAW_FEEDBACK=[
+['sawastik','Restaurant','9334910481','postal park','Positive','sample need - 20kg @50/kg'],
+['Hotel grand inn','Restaurant','6204180591','bhutnath opp metro station','Neutral','not use yet'],
+['Barbeque Nation Infinity','Restaurant','9065520952','5th Floor Infinity Mall Baily Rd','Positive','re-sample need - 10KG'],
+['Amritsar Haveli','Restaurant','9905473974','gytri mandir road kankarbagh','Negative','cook not approved'],
+['ALPINE','Restaurant','7970725222','MAIN ROAD KANKAR BHAG','Positive','re-sample required'],
+['Panasia','Restaurant','9955661777','opp rajendra nagar terminal','Neutral','owner not there but interested - call tomorrow after 12pm'],
+['Pirates of Grill','Restaurant','7303925791','5th floor JD Mall SP Verma Rd','Negative','Heat was not proper, raakh jaldi ho gya - 1.5 hrs jala'],
+['Indian Tadka','Restaurant','7905152075','City Centre Mall Patna','Positive','315/- PAID - re-visit needed'],
+['D Ahaar In','Restaurant','9304066264','Jakriyapur','Negative','Tandoor me nahi chal payega. Duration 2-2.5 hrs only'],
+['Shama Dhaba','Dhaba','9068128412','OPPs NRL Bhagvat Nagar','Negative','Very bad - 250/- PAID - less than 1 hr duration'],
+['PIRATES OF GRILL (2nd)','Restaurant','9199201288','S.P VERMA ROAD','Neutral','He does not know who received the product'],
+['BBQ COMPANY (4th floor)','Restaurant','7091989989','4th floor Jp complex Boring Rd','Positive','Quality, Heat & Timing good. But flame jyada chahiye'],
+['Garlic gardan','Restaurant','9122582950','kali mandir road sanjay nagar','Neutral','not respond call disconnected'],
+['Bloom kitchen','Restaurant','6206039114','Vijay Nagar NBCC Tower','Positive','RE-SAMPLE REQUIRED'],
+['SINGH SAHEB','Restaurant','9135912121','OPP PUNJAB NATIONAL BANK KANTI FACTORY','Negative','Raakh ho jaata hai'],
+['OLD CHAMPARAN MEAT HOUSE','Restaurant','9430060368','vidyapati marg opp taramandal','Neutral','CALL TOMORROW'],
+['Skyfall Rooftop','Restaurant','9031027446','near pc colony lohiya nagar','Positive','Sample used - very good'],
+['Alpine Restaurant','Restaurant','7970725222','Main road kankarbagh','Positive','Re-sample required - liked it'],
+['shama dhaba repeat','Dhaba','9068128412','opps NRL bhagvat nagar','Negative','Mushkil se 1/2 hr mein khatam ho gaya. Not Satisfied'],
+['SURBHI DHABA','Dhaba','7979959051','SP Verma Rd old jakkanpur','Neutral','Not used yet'],
+['The glass house','Restaurant','9065596966','panch shiv mandir kankarbagh','Neutral','sample not delivered'],
+['HOTEL BLISS','Hotel','9031025127','JAKARIYAPUR','Neutral','Cook was not available'],
+['THE SWEET WIFE','Restaurant','9431828382','SHIVA JI PARK GATE KANKARBAG','Negative','Not Interested'],
+['Ravika Banquet','Banquet Hall','7764979371','Jakriyapur Vaishniv Hospital Rd','Neutral','Sample nahi gaya abhi - only visiting card mila'],
+];
+
+function initFeedback(){
+  const stored=localStorage.getItem(FEEDBACK_KEY);
+  if(stored) return JSON.parse(stored);
+  const f=RAW_FEEDBACK.map((r,i)=>({
+    id:i+1,name:r[0],type:r[1],mobile:r[2],location:r[3],
+    category:r[4],text:r[5],agent:'Ravi',
+    date:'2026-04-' + String(Math.floor(Math.random()*28)+1).padStart(2,'0')
+  }));
+  localStorage.setItem(FEEDBACK_KEY,JSON.stringify(f));
+  return f;
+}
+
+const RAW_ORDERS=[
+['24-04-2026','Ravika Grand Hotel Banquet','Banquet Hall','Near Green Vatika Jakriyapur','7764979371',15,50,'Rs 788','Ravindra & Ritesh','Delivered'],
+['24-04-2026','Celebration Party Point','Banquet Hall','70 feet Saristabad highway Patna','7764979371',15,50,'Rs 788','Ravindra & Ritesh','Delivered'],
+['26-04-2026','Ravika Grand Hotel Banquet','Banquet Hall','Near Green Vatika Jakriyapur','7764979371',20,50,'Rs 1000','Ravindra','Delivered'],
+['29-04-2026','Biryani Palace','Restaurant','Patna Sahib Railway station','9525293827',20,60,'Rs 1260','Ravindra & Ravi','Delivered'],
+];
+
+function initOrders(){
+  const stored=localStorage.getItem(ORDERS_KEY);
+  if(stored) return JSON.parse(stored);
+  const o=RAW_ORDERS.map((r,i)=>({
+    id:i+1,date:r[0],name:r[1],type:r[2],address:r[3],mobile:r[4],
+    qty:r[5],rate:r[6],payment:r[7],agent:r[8],status:r[9]
+  }));
+  localStorage.setItem(ORDERS_KEY,JSON.stringify(o));
+  return o;
+}
+
+let leads=initLeads();
+let samples=initSamples();
+let feedback=initFeedback();
+let orders=initOrders();
+
+let leadsPage=1; const PAGE=25;
+let editLeadId=null;
+
+// ============================================================
+// UTILS
+// ============================================================
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+function statusBadge(s){
+  const m={
+    'Order Done':'green','Sample Given':'blue','Sample Required':'teal',
+    'Follow-up':'amber','Visit Scheduled':'purple','Not Interested':'gray',
+    'Invalid':'red','No Response':'gray','New':'gray'
+  };
+  return `<span class="badge badge-${m[s]||'gray'}">${s}</span>`;
+}
+function catBadge(c){
+  const m={Positive:'green',Negative:'red',Neutral:'gray','Re-sample':'blue'};
+  return `<span class="badge badge-${m[c]||'gray'}">${c}</span>`;
+}
+function agentBadge(a){
+  if(!a) return '';
+  const i=AGENTS.indexOf(a);
+  const c=AGENT_COLORS[i]||'#888';
+  return `<span style="background:${c}20;color:${c};border:1px solid ${c}50;padding:2px 8px;border-radius:20px;font-size:10px;font-family:Oswald,sans-serif">${a}</span>`;
+}
+function gstCalc(qty,rate){
+  const sub=qty*rate;
+  const gst=sub*0.05;
+  return {sub:sub,gst:Math.round(gst),total:Math.round(sub+gst)};
+}
+function detectArea(loc){
+  const l=(loc||'').toLowerCase();
+  if(l.includes('kankarbagh')||l.includes('kankar')) return 'Kankarbagh';
+  if(l.includes('boring road')||l.includes('boring rd')) return 'Boring Road';
+  if(l.includes('gandhi')||l.includes('maidan')) return 'Gandhi Maidan';
+  if(l.includes('rajendra')||l.includes('rajandra')) return 'Rajendra Nagar';
+  if(l.includes('bailey')||l.includes('baily')) return 'Bailey Road';
+  if(l.includes('fraser')) return 'Fraser Road';
+  if(l.includes('saguna')) return 'Saguna More';
+  if(l.includes('patna city')||l.includes('shikarpur')) return 'Patna City';
+  if(l.includes('sampatchak')||l.includes('sogi')) return 'Sampatchak';
+  if(l.includes('pahari')||l.includes('jakriyapur')) return 'Pahari';
+  if(l.includes('danapur')) return 'Danapur';
+  if(l.includes('hajipur')) return 'Hajipur';
+  return 'Other';
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function switchTab(t){
+  document.querySelectorAll('.nav-tab').forEach((el,i)=>{
+    const tabs=['dashboard','leads','samples','feedback','orders'];
+    el.classList.toggle('active',tabs[i]===t);
+  });
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='dashboard') renderDashboard();
+  if(t==='leads') renderLeads();
+  if(t==='samples') renderSamples();
+  if(t==='feedback') renderFeedback();
+  if(t==='orders'){renderOrders();renderOrderStats();calcOrder();}
+}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+window.onclick=e=>{if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('open')}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(){
+  const total=leads.length;
+  const done=leads.filter(l=>l.status==='Order Done').length;
+  const sampGiven=leads.filter(l=>l.status==='Sample Given').length;
+  const sampReq=leads.filter(l=>l.status==='Sample Required').length;
+  const followup=leads.filter(l=>l.status==='Follow-up').length;
+  const totalOrders=orders.reduce((a,o)=>a+o.qty*o.rate,0);
+  const totalWithGst=Math.round(totalOrders*1.05);
+
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card amber"><div class="stat-label">Total Leads</div><div class="stat-value amber">${total}</div><div class="stat-sub">Active pipeline</div></div>
+    <div class="stat-card green"><div class="stat-label">Orders Done</div><div class="stat-value green">${done}</div><div class="stat-sub">Converted clients</div></div>
+    <div class="stat-card blue"><div class="stat-label">Samples Given</div><div class="stat-value blue">${sampGiven+samples.filter(s=>s.status==='Delivered').length}</div><div class="stat-sub">Delivered samples</div></div>
+    <div class="stat-card teal"><div class="stat-label">Sample Required</div><div class="stat-value teal">${sampReq+samples.filter(s=>s.status==='Sample Required').length}</div><div class="stat-sub">Pending delivery</div></div>
+    <div class="stat-card purple"><div class="stat-label">Follow-ups</div><div class="stat-value purple">${followup}</div><div class="stat-sub">Callback needed</div></div>
+    <div class="stat-card amber"><div class="stat-label">Revenue (+ GST)</div><div class="stat-value amber" style="font-size:20px">₹${totalWithGst.toLocaleString()}</div><div class="stat-sub">Total billed</div></div>
+  `;
+  document.getElementById('total-badge').textContent=`${total} Leads`;
+
+  // Agent cards
+  const agentStats=AGENTS.map(a=>({
+    name:a,
+    leads:leads.filter(l=>l.agent===a).length,
+    samples:samples.filter(s=>s.agent&&s.agent.includes(a)).length,
+    orders:orders.filter(o=>o.agent&&o.agent.includes(a)).length
+  }));
+  document.getElementById('agent-cards').innerHTML=agentStats.map((ag,i)=>`
+    <div class="agent-card">
+      <div class="agent-avatar" style="background:${AGENT_COLORS[i]}20;color:${AGENT_COLORS[i]}">${ag.name[0]}</div>
+      <div class="agent-name">${ag.name}</div>
+      <div class="agent-count">${ag.leads}</div>
+      <div class="agent-stat">Leads assigned</div>
+      <div style="margin-top:6px;font-size:10px;color:var(--muted)">${ag.samples} samples · ${ag.orders} orders</div>
+    </div>
+  `).join('');
+
+  // Follow-up alerts
+  const urgent=leads.filter(l=>
+    (l.status==='Follow-up'||l.status==='Visit Scheduled')&&
+    (l.followupNote||'').toLowerCase().match(/call|visit|tomorrow|later|confirm|may|baat/)
+  ).slice(0,8);
+  document.getElementById('followup-list').innerHTML=urgent.length?urgent.map(l=>`
+    <div class="alert-item">
+      <div class="alert-dot"></div>
+      <div>
+        <div class="alert-name">${l.name}</div>
+        <div class="alert-info">📍 ${l.location||'—'} · 📞 ${l.mobile||'—'}</div>
+        <div class="alert-info" style="color:var(--amber);margin-top:3px">💬 ${l.followupNote}</div>
+      </div>
+      <div class="alert-right">${agentBadge(l.agent)}</div>
+    </div>
+  `).join(''):`<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">No urgent follow-ups</div></div>`;
+
+  // Status breakdown
+  const statuses=['New','Follow-up','Sample Required','Sample Given','Visit Scheduled','Order Done','Not Interested','Invalid','No Response'];
+  const statusCounts=statuses.map(s=>({s,c:leads.filter(l=>l.status===s).length}));
+  const maxC=Math.max(...statusCounts.map(x=>x.c));
+  document.getElementById('status-breakdown').innerHTML=statusCounts.map(x=>`
+    <div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+        <span style="color:var(--muted);font-family:Oswald,sans-serif">${x.s}</span>
+        <span style="color:var(--text)">${x.c}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${maxC?x.c/maxC*100:0}%;background:var(--amber)"></div></div>
+    </div>
+  `).join('');
+
+  // Revenue
+  const rev=orders.reduce((a,o)=>{const ag=o.agent||'Unknown';if(!a[ag])a[ag]=0;a[ag]+=o.qty*o.rate;return a;},{});
+  const maxR=Math.max(...Object.values(rev),1);
+  document.getElementById('revenue-summary').innerHTML=`
+    <div style="margin-bottom:12px;font-size:11px;color:var(--muted)">Total Orders: ₹${totalOrders.toLocaleString()} + GST = <span style="color:var(--amber);font-weight:700">₹${totalWithGst.toLocaleString()}</span></div>
+    ${Object.entries(rev).map(([ag,amt])=>`
+    <div class="revenue-row">
+      <div class="revenue-label">${ag.split(' ')[0]}</div>
+      <div class="revenue-bar"><div class="revenue-fill" style="width:${amt/maxR*100}%;background:var(--amber)">₹${(amt/1000).toFixed(1)}k</div></div>
+    </div>`).join('')}
+    ${orders.filter(o=>o.status!=='Delivered').length>0?`<div style="margin-top:12px;font-size:11px;color:var(--amber)">⚠️ ${orders.filter(o=>o.status!=='Delivered').length} orders pending delivery</div>`:''}
+  `;
+
+  // Area breakdown
+  const areas={};
+  leads.forEach(l=>{const a=detectArea(l.location);areas[a]=(areas[a]||0)+1;});
+  const sortedAreas=Object.entries(areas).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxA=sortedAreas[0]?sortedAreas[0][1]:1;
+  document.getElementById('area-breakdown').innerHTML=sortedAreas.map(([ar,cnt])=>`
+    <div class="revenue-row">
+      <div class="revenue-label" style="font-size:10px">${ar}</div>
+      <div class="revenue-bar"><div class="revenue-fill" style="width:${cnt/maxA*100}%;background:var(--purple)">${cnt}</div></div>
+    </div>`).join('');
+}
+
+// ============================================================
+// LEADS
+// ============================================================
+function filterLeads(){
+  const q=(document.getElementById('leads-search').value||'').toLowerCase();
+  const st=document.getElementById('leads-status').value;
+  const ar=document.getElementById('leads-area').value;
+  const ty=document.getElementById('leads-type').value;
+  const ag=document.getElementById('leads-agent').value;
+  return leads.filter(l=>{
+    const name=(l.name||'').toLowerCase();
+    const mob=(l.mobile||'').toLowerCase();
+    const loc=(l.location||'').toLowerCase();
+    const matchQ=!q||name.includes(q)||mob.includes(q)||loc.includes(q);
+    const matchS=!st||l.status===st;
+    const matchA=!ar||detectArea(l.location)===ar;
+    const matchT=!ty||l.type.toLowerCase().includes(ty.toLowerCase());
+    const matchAg=!ag||l.agent===ag;
+    return matchQ&&matchS&&matchA&&matchT&&matchAg;
+  });
+}
+
+function renderLeads(){
+  const filtered=filterLeads();
+  const total=filtered.length;
+  document.getElementById('leads-count-badge').textContent=`${total} leads`;
+  const totalPages=Math.ceil(total/PAGE)||1;
+  if(leadsPage>totalPages) leadsPage=1;
+  const page=filtered.slice((leadsPage-1)*PAGE,leadsPage*PAGE);
+  const tbody=document.getElementById('leads-tbody');
+  if(!page.length){
+    tbody.innerHTML=`<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--muted)">Koi lead nahi mili</td></tr>`;
+  } else {
+    tbody.innerHTML=page.map(l=>`
+      <tr>
+        <td style="color:var(--dim);font-size:11px">${l.id}</td>
+        <td><div class="td-name" title="${l.name}">${l.name}</div></td>
+        <td><span style="font-size:10px;color:var(--muted)">${l.type||'—'}</span></td>
+        <td class="td-mobile">${l.mobile||'—'}</td>
+        <td class="td-loc" title="${l.location}">${l.location||'—'}</td>
+        <td style="color:var(--amber);font-size:11px">${l.perDayUse||'—'}</td>
+        <td style="font-size:11px">${l.rate?'₹'+l.rate+'/kg':'—'}</td>
+        <td>${statusBadge(l.status)}</td>
+        <td>${agentBadge(l.agent)}</td>
+        <td style="font-size:10px;color:var(--muted);max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${l.followupNote||''}">${l.followupNote||'—'}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="editLead(${l.id})">Edit</button>
+          <button class="btn btn-red btn-sm" style="margin-left:4px" onclick="deleteLead(${l.id})">Del</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+  // Pagination
+  const pag=document.getElementById('leads-pagination');
+  let html='';
+  if(totalPages>1){
+    html+=`<button class="page-btn" onclick="goPage(${Math.max(1,leadsPage-1)})">‹</button>`;
+    for(let i=Math.max(1,leadsPage-2);i<=Math.min(totalPages,leadsPage+2);i++){
+      html+=`<button class="page-btn${i===leadsPage?' active':''}" onclick="goPage(${i})">${i}</button>`;
+    }
+    html+=`<button class="page-btn" onclick="goPage(${Math.min(totalPages,leadsPage+1)})">›</button>`;
+    html+=`<span class="page-info">${(leadsPage-1)*PAGE+1}–${Math.min(leadsPage*PAGE,total)} of ${total}</span>`;
+  }
+  pag.innerHTML=html;
+}
+function goPage(p){leadsPage=p;renderLeads()}
+
+function openLeadModal(){
+  editLeadId=null;
+  document.getElementById('lead-modal-title').textContent='+ New Lead';
+  ['lm-name','lm-mobile','lm-location','lm-perday','lm-feedback'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('lm-rate').value='';
+  document.getElementById('lm-type').value='Restaurant';
+  document.getElementById('lm-status').value='New';
+  document.getElementById('lm-agent').value='';
+  openModal('lead-modal');
+}
+function editLead(id){
+  const l=leads.find(x=>x.id===id);
+  if(!l) return;
+  editLeadId=id;
+  document.getElementById('lead-modal-title').textContent='Edit Lead';
+  document.getElementById('lm-name').value=l.name||'';
+  document.getElementById('lm-type').value=l.type||'Restaurant';
+  document.getElementById('lm-mobile').value=l.mobile||'';
+  document.getElementById('lm-location').value=l.location||'';
+  document.getElementById('lm-perday').value=l.perDayUse||'';
+  document.getElementById('lm-rate').value=l.rate||'';
+  document.getElementById('lm-status').value=l.status||'New';
+  document.getElementById('lm-agent').value=l.agent||'';
+  document.getElementById('lm-feedback').value=l.followupNote||'';
+  openModal('lead-modal');
+}
+function saveLead(){
+  const n=document.getElementById('lm-name').value.trim();
+  if(!n){alert('Business name required');return;}
+  const data={
+    name:n,type:document.getElementById('lm-type').value,
+    mobile:document.getElementById('lm-mobile').value.trim(),
+    location:document.getElementById('lm-location').value.trim(),
+    perDayUse:document.getElementById('lm-perday').value.trim(),
+    rate:document.getElementById('lm-rate').value,
+    status:document.getElementById('lm-status').value,
+    agent:document.getElementById('lm-agent').value,
+    followupNote:document.getElementById('lm-feedback').value.trim(),
+    dateAdded:new Date().toISOString().split('T')[0]
+  };
+  if(editLeadId){
+    const i=leads.findIndex(x=>x.id===editLeadId);
+    leads[i]={...leads[i],...data};
+    toast('Lead updated ✓');
+  } else {
+    data.id=Math.max(...leads.map(l=>l.id),0)+1;
+    data.remark='';data.feedback='';
+    leads.push(data);
+    toast('New lead added ✓');
+  }
+  save(LEADS_KEY,leads);
+  closeModal('lead-modal');
+  renderLeads();
+}
+function deleteLead(id){
+  if(!confirm('Delete this lead?')) return;
+  leads=leads.filter(l=>l.id!==id);
+  save(LEADS_KEY,leads);
+  renderLeads();
+  toast('Lead deleted');
+}
+
+// ============================================================
+// SAMPLES
+// ============================================================
+function renderSamples(){
+  const q=(document.getElementById('samples-search').value||'').toLowerCase();
+  const st=document.getElementById('samples-status').value;
+  const filtered=samples.filter(s=>{
+    const matchQ=!q||(s.name||'').toLowerCase().includes(q)||(s.mobile||'').includes(q)||(s.address||'').toLowerCase().includes(q);
+    const matchS=!st||s.status===st;
+    return matchQ&&matchS;
+  });
+  document.getElementById('samples-count-badge').textContent=`${filtered.length} samples`;
+  document.getElementById('samples-tbody').innerHTML=filtered.map((s,i)=>`
+    <tr>
+      <td style="color:var(--dim);font-size:11px">${i+1}</td>
+      <td style="font-size:11px;color:var(--muted)">${s.date||'—'}</td>
+      <td><div style="font-weight:500">${s.name}</div><div style="font-size:10px;color:var(--muted)">${s.type||''}</div></td>
+      <td class="td-loc" title="${s.address}">${s.address||'—'}</td>
+      <td class="td-mobile">${s.mobile||'—'}</td>
+      <td style="color:var(--amber);font-weight:500">${s.qty} kg</td>
+      <td style="font-size:11px">₹${s.rate}/kg</td>
+      <td>${s.payment==='Yes'?`<span class="badge badge-green">Paid</span>`:s.payment==='Pending'?`<span class="badge badge-amber">Pending</span>`:`<span class="badge badge-gray">No</span>`}</td>
+      <td style="font-size:11px;color:var(--purple)">${s.perMonth||'—'}</td>
+      <td style="font-size:11px">${s.agent||'—'}</td>
+      <td>${s.status==='Delivered'?`<span class="badge badge-green">Delivered</span>`:s.status==='Sample Required'?`<span class="badge badge-teal">Required</span>`:s.status==='Pending'?`<span class="badge badge-amber">Pending</span>`:`<span class="badge badge-blue">${s.status}</span>`}</td>
+      <td style="font-size:10px;color:var(--muted)">${s.notes||'—'}</td>
+    </tr>
+  `).join('')||`<tr><td colspan="12" style="text-align:center;padding:32px;color:var(--muted)">No samples</td></tr>`;
+}
+function openSampleModal(){
+  document.getElementById('sm-date').value=new Date().toISOString().split('T')[0];
+  openModal('sample-modal');
+}
+function saveSample(){
+  const name=document.getElementById('sm-name').value.trim();
+  if(!name){alert('Name required');return;}
+  const s={
+    id:Math.max(...samples.map(x=>x.id),0)+1,
+    date:document.getElementById('sm-date').value,
+    name,type:'',
+    address:document.getElementById('sm-addr').value.trim(),
+    mobile:document.getElementById('sm-mobile').value.trim(),
+    qty:+document.getElementById('sm-qty').value,
+    rate:+document.getElementById('sm-rate').value,
+    payment:document.getElementById('sm-payment').value,
+    perMonth:document.getElementById('sm-month').value.trim(),
+    agent:document.getElementById('sm-agent').value,
+    status:document.getElementById('sm-status').value,
+    notes:document.getElementById('sm-notes').value.trim()
+  };
+  samples.push(s);
+  save(SAMPLES_KEY,samples);
+  closeModal('sample-modal');
+  renderSamples();
+  toast('Sample entry added ✓');
+}
+
+// ============================================================
+// FEEDBACK
+// ============================================================
+function renderFeedback(){
+  const q=(document.getElementById('feedback-search').value||'').toLowerCase();
+  const cat=document.getElementById('feedback-type').value;
+  const filtered=feedback.filter(f=>{
+    const matchQ=!q||(f.name||'').toLowerCase().includes(q)||(f.text||'').toLowerCase().includes(q);
+    const matchC=!cat||f.category===cat;
+    return matchQ&&matchC;
+  });
+  const grid=document.getElementById('feedback-grid');
+  grid.innerHTML=filtered.map(f=>`
+    <div class="panel ${f.category==='Positive'?'feedback-positive':f.category==='Negative'?'feedback-negative':'feedback-neutral'}" style="padding:14px 16px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div>
+          <div style="font-family:Oswald,sans-serif;font-size:15px;font-weight:600;margin-bottom:3px">${f.name}</div>
+          <div style="font-size:11px;color:var(--muted)">📍 ${f.location||'—'} · 📞 ${f.mobile||'—'} · ${f.date||'—'}</div>
+          <div style="margin-top:8px;font-size:13px;color:var(--text)">"${f.text}"</div>
+        </div>
+        <div style="flex-shrink:0;text-align:right">
+          ${catBadge(f.category)}
+          <div style="margin-top:6px">${agentBadge(f.agent)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('')||`<div class="empty"><div class="empty-icon">💬</div><div class="empty-text">No feedback found</div></div>`;
+}
+function openFeedbackModal(){
+  document.getElementById('fm-date').value=new Date().toISOString().split('T')[0];
+  openModal('feedback-modal');
+}
+function saveFeedback(){
+  const name=document.getElementById('fm-name').value.trim();
+  if(!name){alert('Name required');return;}
+  const f={
+    id:Math.max(...feedback.map(x=>x.id),0)+1,
+    name,mobile:document.getElementById('fm-mobile').value.trim(),
+    date:document.getElementById('fm-date').value,location:'',type:'',
+    category:document.getElementById('fm-cat').value,
+    agent:document.getElementById('fm-agent').value,
+    text:document.getElementById('fm-text').value.trim()
+  };
+  feedback.push(f);
+  save(FEEDBACK_KEY,feedback);
+  closeModal('feedback-modal');
+  renderFeedback();
+  toast('Feedback saved ✓');
+}
+
+// ============================================================
+// ORDERS
+// ============================================================
+function renderOrderStats(){
+  const total=orders.length;
+  const totalQty=orders.reduce((a,o)=>a+o.qty,0);
+  const totalRev=orders.reduce((a,o)=>a+o.qty*o.rate,0);
+  const totalGst=Math.round(totalRev*1.05);
+  document.getElementById('order-stats').innerHTML=`
+    <div class="stat-card amber"><div class="stat-label">Total Orders</div><div class="stat-value amber">${total}</div></div>
+    <div class="stat-card green"><div class="stat-label">Total Qty</div><div class="stat-value green">${totalQty} kg</div></div>
+    <div class="stat-card blue"><div class="stat-label">Revenue</div><div class="stat-value blue" style="font-size:20px">₹${totalRev.toLocaleString()}</div></div>
+    <div class="stat-card amber"><div class="stat-label">With GST 5%</div><div class="stat-value amber" style="font-size:20px">₹${totalGst.toLocaleString()}</div></div>
+  `;
+}
+function renderOrders(){
+  const q=(document.getElementById('orders-search').value||'').toLowerCase();
+  const st=document.getElementById('orders-status').value;
+  const filtered=orders.filter(o=>{
+    const matchQ=!q||(o.name||'').toLowerCase().includes(q)||(o.mobile||'').includes(q);
+    const matchS=!st||o.status===st;
+    return matchQ&&matchS;
+  });
+  document.getElementById('orders-tbody').innerHTML=filtered.map((o,i)=>{
+    const sub=o.qty*o.rate;
+    const gst=Math.round(sub*0.05);
+    const tot=sub+gst;
+    return `<tr>
+      <td style="color:var(--dim);font-size:11px">${i+1}</td>
+      <td style="font-size:11px;color:var(--muted)">${o.date||'—'}</td>
+      <td><div style="font-weight:500">${o.name}</div><div style="font-size:10px;color:var(--muted)">${o.type||''}</div></td>
+      <td class="td-loc" title="${o.address}">${o.address||'—'}</td>
+      <td class="td-mobile">${o.mobile||'—'}</td>
+      <td style="color:var(--amber);font-weight:700">${o.qty} kg</td>
+      <td style="font-size:11px">₹${o.rate}/kg</td>
+      <td style="font-size:11px;color:var(--muted)">₹${gst}</td>
+      <td style="color:var(--green);font-weight:700">₹${tot.toLocaleString()}</td>
+      <td style="font-size:11px">${o.agent||'—'}</td>
+      <td>${o.status==='Delivered'?`<span class="badge badge-green">Delivered</span>`:o.status==='Partial'?`<span class="badge badge-amber">Partial</span>`:`<span class="badge badge-red">Pending</span>`}</td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="11" style="text-align:center;padding:32px;color:var(--muted)">No orders found</td></tr>`;
+}
+function openOrderModal(){
+  document.getElementById('om-date').value=new Date().toISOString().split('T')[0];
+  openModal('order-modal');
+}
+function saveOrder(){
+  const name=document.getElementById('om-name').value.trim();
+  if(!name){alert('Name required');return;}
+  const o={
+    id:Math.max(...orders.map(x=>x.id),0)+1,
+    date:document.getElementById('om-date').value,name,type:'',
+    address:document.getElementById('om-addr').value.trim(),
+    mobile:document.getElementById('om-mobile').value.trim(),
+    qty:+document.getElementById('om-qty').value,
+    rate:+document.getElementById('om-rate').value,
+    agent:document.getElementById('om-agent').value,
+    status:document.getElementById('om-status').value
+  };
+  o.payment=`₹${Math.round(o.qty*o.rate*1.05)}`;
+  orders.push(o);
+  save(ORDERS_KEY,orders);
+  closeModal('order-modal');
+  renderOrders();
+  renderOrderStats();
+  toast('Order saved ✓');
+}
+
+function calcOrder(){
+  const qty=+document.getElementById('calc-qty').value||0;
+  const rate=+document.getElementById('calc-rate').value||0;
+  const gstPct=+document.getElementById('calc-gst').value||0;
+  const sub=qty*rate;
+  const gst=Math.round(sub*gstPct/100);
+  const tot=sub+gst;
+  document.getElementById('calc-result').innerHTML=`
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;max-width:320px">
+      <div class="calc-row"><span style="color:var(--muted)">Quantity</span><span>${qty} kg</span></div>
+      <div class="calc-row"><span style="color:var(--muted)">Rate</span><span>₹${rate}/kg</span></div>
+      <div class="calc-row"><span style="color:var(--muted)">Subtotal</span><span>₹${sub.toLocaleString()}</span></div>
+      <div class="calc-row"><span style="color:var(--muted)">GST ${gstPct}%</span><span>₹${gst.toLocaleString()}</span></div>
+      <div class="calc-total"><span>Total Payable</span><span>₹${tot.toLocaleString()}</span></div>
+    </div>
+  `;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderDashboard();
+renderLeads();
+</script>
+</body>
+</html>
